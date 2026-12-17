@@ -8,17 +8,18 @@
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="shortcut icon" href="favicon.ico?v=2">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-/* Plan: a quiet lowercase text page under a twilight sky. One narrow column, a text serif, nav as plain words. One flat twilight purple behind everything. Amber, the colour of lit windows, marks links. */
-:root{--bg:#57407f;--ink:#f6f2e4;--mute:#d3c8ea;--line:rgba(246,242,228,.22);--amber:#ffd08a;
---serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:dark}
+/* Plan: a quiet lowercase text page under a sheet of warm paper. One narrow column, a text serif, nav as plain words. Warm sage paper behind everything: a parchment-light centre deepening to sage at the edges, with a faint grain. Dark green ink; terracotta marks links. */
+:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;
+--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}
 *{box-sizing:border-box}
 html{min-height:100%;background:var(--bg)}
-body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url%28%23n%29%22/%3E%3C/svg%3E")}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}
 a:hover{color:var(--amber)}
 button{font:inherit;color:inherit}
@@ -62,7 +63,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .books li{display:flex;justify-content:space-between;align-items:baseline;gap:18px}
 .books cite{font-style:italic}
 .books em{font-style:normal;color:var(--mute);font-size:16px;margin-left:.3em}
-.rt{color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rt{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pub{margin:0;padding:0;list-style:none;display:grid;gap:1.8em}
 .pub b{font-weight:600;display:block;line-height:1.35;text-wrap:balance}
 .pub small{display:block;font-size:16px;line-height:1.55;color:var(--mute);margin-top:.35em}
