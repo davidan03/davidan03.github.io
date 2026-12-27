@@ -24,10 +24,10 @@
 <nav aria-label="sections">
 <a href="#about" data-v="about">about me</a>
 <a href="#publications" data-v="publications">publications</a>
-<a href="#bookshelf" data-v="bookshelf">bookshelf</a>
+<a href="#notes" data-v="notes">notes</a>
 </nav>
 </header>
-<style>section[hidden]{display:none}p{margin:0 0 1.1em;max-width:60ch}.links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;list-style:none;margin:0 0 1.7em;padding:0}.links .icons{display:flex;flex-wrap:nowrap;align-items:center;gap:20px}.links .ic{width:20px;height:20px;fill:currentColor;display:block}.links a.icl{text-decoration:none;color:var(--mute);padding:4px;margin:-4px}.links a.icl:hover{color:var(--amber)}.rule{display:flex;justify-content:center;gap:22px;margin:2.6em 0 0;color:var(--mute);font-size:13px;letter-spacing:.1em;opacity:.8}h2{font:400 15px/1 var(--serif);letter-spacing:.08em;color:var(--mute);margin:2.2em 0 .7em;display:flex;align-items:center;gap:14px}h2:first-child{margin-top:0}h2::after{content:"";flex:1;height:1px;background:var(--line)}.books{list-style:none;margin:0;padding:0;display:grid;gap:.45em}.books li{display:flex;justify-content:space-between;align-items:baseline;gap:18px}.books cite{font-style:italic}.books em{font-style:normal;color:var(--mute);font-size:16px;margin-left:.3em}.rt{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.pub{margin:0;padding:0;list-style:none;display:grid;gap:1.8em}.pub b{font-weight:600;display:block;line-height:1.35;text-wrap:balance}.pub small{display:block;font-size:16px;line-height:1.55;color:var(--mute);margin-top:.35em}.pub u{text-decoration:none;color:var(--ink);font-weight:600}.pub i{font-style:italic}@media (max-width:520px){body{font-size:18px}.name{font-size:27px}}@media (max-width:440px){.links{flex-wrap:nowrap;gap:0 3vw}.links>li:first-child{font-size:min(18px,4.1vw);white-space:nowrap}.links .icons{gap:4.2vw}.links .ic{width:min(20px,5vw);height:min(20px,5vw)}}</style>
+<style>section[hidden]{display:none}p{margin:0 0 1.1em;max-width:60ch}.links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;list-style:none;margin:0 0 1.7em;padding:0}.links .icons{display:flex;flex-wrap:nowrap;align-items:center;gap:20px}.links .ic{width:20px;height:20px;fill:currentColor;display:block}.links a.icl{text-decoration:none;color:var(--mute);padding:4px;margin:-4px}.links a.icl:hover{color:var(--amber)}.rule{display:flex;justify-content:center;gap:22px;margin:2.6em 0 0;color:var(--mute);font-size:13px;letter-spacing:.1em;opacity:.8}h2{font:400 15px/1 var(--serif);letter-spacing:.08em;color:var(--mute);margin:2.2em 0 .7em;display:flex;align-items:center;gap:14px}h2:first-child{margin-top:0}.notes{list-style:none;margin:0;padding:0;display:grid;gap:.7em}.notes li{line-height:1.4}.pub{margin:0;padding:0;list-style:none;display:grid;gap:1.8em}.pub b{font-weight:600;display:block;line-height:1.35;text-wrap:balance}.pub small{display:block;font-size:16px;line-height:1.55;color:var(--mute);margin-top:.35em}.pub u{text-decoration:none;color:var(--ink);font-weight:600}.pub i{font-style:italic}@media (max-width:520px){body{font-size:18px}.name{font-size:27px}}@media (max-width:440px){.links{flex-wrap:nowrap;gap:0 3vw}.links>li:first-child{font-size:min(18px,4.1vw);white-space:nowrap}.links .icons{gap:4.2vw}.links .ic{width:min(20px,5vw);height:min(20px,5vw)}}</style>
 <main>
 <section id="v-about">
 <ul class="links">
@@ -48,43 +48,32 @@
 <small><i>arXiv, 2026. in submission to CVPR 2027.</i></small></li>
 </ul>
 </section>
-<section id="v-bookshelf" hidden>
-<h2>completed</h2>
-<ul class="books">
-<li><span><cite>A Little History of Philosophy</cite> <em>by Nigel Warburton</em></span><span class="rt">7.5/10</span></li>
-<li><span><cite>A Short Stay in Hell</cite> <em>by Steven L. Peck</em></span><span class="rt">6.5/10</span></li>
-<li><span><cite>Yellowface</cite> <em>by R. F. Kuang</em></span><span class="rt">7/10</span></li>
-<li><span><cite>The Vanishing Half</cite> <em>by Brit Bennett</em></span><span class="rt">8.5/10</span></li>
-<li><span><cite>Homegoing</cite> <em>by Yaa Gyasi</em></span><span class="rt">9/10</span></li>
-<li><span><cite>Frankenstein</cite> <em>by Mary Shelley</em></span><span class="rt">7.5/10</span></li>
+<section id="v-notes" hidden>
+<ul class="notes">
+<li><a target="_blank" rel="noopener" href="notes/bpe-tokenization.html">Byte-Pair Encoding Tokenization</a></li>
+<li><a target="_blank" rel="noopener" href="notes/kl-is-all-you-need.html">KL is All You Need</a></li>
+<li><a target="_blank" rel="noopener" href="notes/ppo-grpo.html">A vision researcher's guide to some RL stuff: PPO &amp; GRPO</a></li>
+<li><a target="_blank" rel="noopener" href="notes/grpo-deepseekmath.html">[GRPO] DeepSeekMath</a></li>
+<li><a target="_blank" rel="noopener" href="notes/gigpo.html">[GiGPO] Group-in-Group Policy Optimization for LLM Agent Training</a></li>
+<li><a target="_blank" rel="noopener" href="notes/tree-grpo.html">Tree Search for LLM Agent Reinforcement Learning</a></li>
+<li><a target="_blank" rel="noopener" href="notes/webagent-r1.html">[WEBAGENT-R1] Training Web Agents via End-to-End Multi-Turn Reinforcement Learning</a></li>
+<li><a target="_blank" rel="noopener" href="notes/molmoweb.html">MolmoWeb</a></li>
+<li><a target="_blank" rel="noopener" href="notes/sft-rl-opd-distributional-lens.html">SFT, RL, and On-Policy Distillation Through a Distributional Lens</a></li>
+<li><a target="_blank" rel="noopener" href="notes/on-policy-distillation.html">On-Policy Distillation - Thinking Machines</a></li>
+<li><a target="_blank" rel="noopener" href="notes/pivotopd.html">PivotOPD</a></li>
+<li><a target="_blank" rel="noopener" href="notes/robotics-reading-list.html">Robotics Reading List</a></li>
 </ul>
-<h2>reading</h2>
-<ul class="books">
-<li><span><cite>I Who Have Never Known Men</cite> <em>by Jacqueline Harpman</em></span></li>
-</ul>
-<h2>to read</h2>
-<ul class="books">
-<li><span><cite>Eichmann in Jerusalem</cite> <em>by Hannah Arendt</em></span></li>
-<li><span><cite>On Liberty</cite> <em>by John Stuart Mill</em></span></li>
-<li><span><cite>Candide</cite> <em>by Voltaire</em></span></li>
-<li><span><cite>The Myth of Sisyphus</cite> <em>by Albert Camus</em></span></li>
-<li><span><cite>Simulacra and Simulation</cite> <em>by Jean Baudrillard</em></span></li>
-<li><span><cite>Martyr!</cite> <em>by Kaveh Akbar</em></span></li>
-<li><span><cite>The Wall</cite> <em>by Marlen Haushofer</em></span></li>
-<li><span><cite>Nausea</cite> <em>by Jean-Paul Sartre</em></span></li>
-<li><span><cite>There Is No Antimemetics Division</cite> <em>by qntm</em></span></li>
-<li><span><cite>Slaughterhouse-Five</cite> <em>by Kurt Vonnegut</em></span></li>
-</ul>
-<h2>dropped</h2>
-<ul class="books">
-<li><span><cite>Every Version of You</cite> <em>by Grace Chan</em></span></li>
+<h2>wip</h2>
+<ul class="notes">
+<li><a target="_blank" rel="noopener" href="notes/life-of-a-token.html">Inside the Transformer: The Life of a Token</a></li>
+<li><a target="_blank" rel="noopener" href="notes/interaction-models-reading-list.html">Interaction Models Reading List</a></li>
 </ul>
 </section>
 </main>
 </div>
 <script>
 (()=>{
-const V=['about','publications','bookshelf'];
+const V=['about','publications','notes'];
 function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'about';for(const n of V)document.getElementById('v-'+n).hidden=n!==v;document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 addEventListener('hashchange',show);show();
 })();

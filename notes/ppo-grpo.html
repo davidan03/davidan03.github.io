@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A vision researcher's guide to some RL stuff: PPO &amp; GRPO · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note math[display=block]{margin:.7em 0;overflow-x:auto;overflow-y:hidden;max-width:100%}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>A vision researcher's guide to some RL stuff: PPO &amp; GRPO</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<p>Link here: <a href="https://yugeten.github.io/posts/2025/01/ppogrpo/" target="_blank" rel="noopener">https://yugeten.github.io/posts/2025/01/ppogrpo/</a></p>
+<ul>
+<li><strong>Unfamiliar Terms/Concepts:</strong>
+<ul>
+<li><strong>Generalized Advantage Estimation (GAE):</strong> A specific method to calculate the advantage function, designed to balance high variance in MC and high bias in TD
+<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span> represents the TD error which is the difference between the actual reward and the expected reward at that state
+<ul>
+<li><strong>TD error</strong> represents the difference between our predicted value at a state and a revised estimate with the actual reward gained</li>
+<li>Acts as the main update signal to adjust current value estimates</li>
+</ul>
+</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span> represents the size of our &quot;window&quot; since we calculate the advantage for every single time step, or in this case token step
+<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><mi>V</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\delta_t = r_{t} + \gamma V(s_{t + 1}) - V(s_{t})</annotation></semantics></math></span></li>
+</ul>
+</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span> is the decay factor which is a hyperparameter that controls how much weight is given to future TD errors when calculating the current advantage</li>
+<li>The summation represents the fact that we are accumulating these TD errors over a window of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span> steps</li>
+</ul>
+</li>
+<li><strong>Advantage:</strong> How much better taking a specific action in a particular state is compared to the average action taken by the policy in that state; our policy (the LLM) is updated to optimize for the advantage
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mi>t</mi></msub><mo>=</mo><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo separator="true">,</mo><msub><mi>a</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A_{t} = Q(s_{t}, a_{t}) - V(s_{t})</annotation></semantics></math></span></li>
+</ul>
+</li>
+<li>Training an LLM can be separated into pre-training and post-training stages
+<ul>
+<li><strong>1. Pre-Training</strong>
+<ul>
+<li>Stage where you just keep throwing data at the model, and it learns next token prediction off a large, diverse set of web data</li>
+</ul>
+</li>
+<li><strong>2. Post-Training</strong>
+<ul>
+<li><strong>Stage 1: SFT</strong>
+<ul>
+<li>The model is fine-tuned on a <em>small</em> amount of expert data (question-answering, instruction-following, chain-of-thoughts) and learns to mimic the expert demonstrations</li>
+<li>Issue is is that we <strong>do not</strong> have an unlimited amount of expert data</li>
+</ul>
+</li>
+<li><strong>Stage 2: RLHF (RL from Human Feedback)</strong>
+<ul>
+<li>This is precisely where RLHF comes in</li>
+<li>There just is not enough human expert reasoning data</li>
+<li>Human feedback is used to train the reward model which will guide the LLM's thinking using RL</li>
+<li>This allows for the LLM to learn to align with human nuances and preferences</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>The structure of <strong>RLHF</strong> looks like the following:
+<ul>
+<li><strong>Step 1.</strong> For each prompt, sample multiple responses from the model</li>
+<li><strong>Step 2.</strong> Human annotators rank these outputs by their &quot;quality&quot;</li>
+<li><strong>Step 3.</strong> A reward model is trained to predict human preferences a.k.a. human rankings for any given model output</li>
+<li><strong>Step 4.</strong> Use RL (PPO, GRPO, etc.) to fine-tune the model to maximize the rewards</li>
+</ul>
+</li>
+<li><strong>PPO Objective:</strong>
+<ul>
+<li><strong>1. Clipped surrogate objective:</strong>
+<ul>
+<li>We use <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span> to control our clipping range in order to prevent updates from becoming too large, effectively stabilizing updates</li>
+</ul>
+</li>
+<li><strong>2. KL divergence penalty:</strong>
+<ul>
+<li>Prevents the current policy from deviating too far from the original policy that we are fine-tuning off of</li>
+</ul>
+</li>
+<li><strong>3. Entropy bonus</strong>
+<ul>
+<li>Encourages the LLM to explore during generation</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Take note of the definition of GAE from above and how it is a method of calculating the <strong>advantage</strong>, which is what we want to optimize for
+<ul>
+<li><strong>PPO</strong> uses a <strong>learned critic network</strong> for calculating the GAE since our reward model <strong>cannot</strong> give rewards for <strong>partial responses</strong></li>
+<li>This critic network takes in a partial response to the prompt and is able to predict a scalar reward, which is necessary to calculate the GAE</li>
+</ul>
+</li>
+<li><strong>What GRPO Proposes:</strong>
+<ul>
+<li><strong>Step 1:</strong> Sample a group of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span> responses from the LLM policy for a prompt</li>
+<li><strong>Step 2:</strong> Compute the rewards for each response using the reward model</li>
+<li><strong>Step 3:</strong> Calculate a z-score-like normalized advantage, where mean(<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">G</mi></mrow><annotation encoding="application/x-tex">\cal{G}</annotation></semantics></math></span>) and std(<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">G</mi></mrow><annotation encoding="application/x-tex">\cal{G}</annotation></semantics></math></span>) denote the in-group mean and standard deviation
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mi>e</mi><mi>a</mi><mi>n</mi><mo stretchy="false">(</mo><mrow><mi mathvariant="script">G</mi><mo stretchy="false">)</mo></mrow></mrow><mrow><mi>s</mi><mi>t</mi><mi>d</mi><mo stretchy="false">(</mo><mrow><mi mathvariant="script">G</mi><mo stretchy="false">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">A_{i} = \frac{R_{\phi}(r_{i}) - mean(\cal{G})}{std(\cal{G})}</annotation></semantics></math></span></li>
+</ul>
+</li>
+<li><strong>Ways to Estimate Advantage:</strong>
+<ul>
+<li><strong>PPO:</strong> Uses a learned critic network to calculate the GAE; requires learning an <strong>additional network</strong> of approximately the same size on top of the policy</li>
+<li><strong>GRPO:</strong> Calculates the advantage of a specific response <strong>relative to the mean of the group</strong> of sample outputs; <strong>cuts compute down by ~50%</strong> since it does not require learning another network</li>
+</ul>
+</li>
+<li><strong>Summary of GAE and Reward Model in PPO:</strong>
+<ul>
+<li>For each TD error in the GAE formula, the reward model is used to calculate the immediate reward for a specific action and then the learned critic network is used to predict future rewards</li>
+<li>This advantage estimation is then used to update the model to act more aligned with human preferences</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

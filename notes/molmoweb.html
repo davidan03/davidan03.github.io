@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MolmoWeb · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note math[display=block]{margin:.7em 0;overflow-x:auto;overflow-y:hidden;max-width:100%}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>MolmoWeb</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<ul>
+<li><strong>Goal:</strong> Produce a open-source task trajectory dataset and family of open-source multimodal web agents in order to accelerate public progress because web agents for the open web should be built in the open</li>
+<li><strong>Current Issue:</strong>
+<ul>
+<li>Most SOTA web agents use proprietary models, meaning that training data and hyperparameters are not disclosed, which significantly slows innovation and progress on a public level</li>
+<li>Autonomous agents on the <em>open</em> web should follow certain guidelines and transparency over their operations</li>
+<li>LLM web agent approaches where the agent accesses a language representation of the webpage are limited by the fact that they do not experience a webpage interaction the same way a human would without vision</li>
+</ul>
+</li>
+<li><strong>Unfamiliar Terms/Concepts:</strong>
+<ul>
+<li><strong>Set-of-Mark (SoM) Agents:</strong> Group of web agents that utilize annotated (marked) screenshots to improve interaction with GUIs
+<ul>
+<li>Marks are placed on image regions to improve visual grounding, linking text descriptions to visual elements</li>
+<li>These agents require SoM-annotated screenshots as well as the accessibility tree (used by assistive technologies) of the webpage</li>
+<li>The labels of nodes in the accessibility tree indicate to the agent what a specific marked object is</li>
+<li>This means the accessibility tree is crucial for SoM agents to identify what an object in an image is</li>
+</ul>
+</li>
+<li><strong>Test-Time Scaling:</strong> Paradigm where models use more compute during the inference phase rather than the training phase
+<ul>
+<li>In this paper, test-time scaling is implemented through parallel rollouts</li>
+</ul>
+</li>
+<li><strong>Parallel Rollouts:</strong> The process of executing <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> independent and parallel browser sessions for a task
+<ul>
+<li>A rollout is a complete attempt by the agent to navigate the web and achieve the goal</li>
+<li>Parallel rollouts are important for web navigation tasks as a single click can put the agent into an unrecoverable state, effectively making that browser session &quot;dead&quot;</li>
+<li>Essentially provides multiple &quot;lives&quot; and chances for success</li>
+</ul>
+</li>
+<li><strong>Best-of-N Selection:</strong> After <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span> trajectories are completed, a separate VLM judge will evaluate the agent's output across all attempts and select the most successful outcome</li>
+<li><strong>Pass@k Metric:</strong> Estimate of the success rate of an agent if it is given <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> attempts
+<ul>
+<li>pass@1 means after one attempt, etc.</li>
+</ul>
+</li>
+<li><strong>Distillation:</strong> Compression technique where &quot;student&quot; model learns to replicate behavior and performance of a larger &quot;teacher&quot; model</li>
+<li><strong>Optical Character Recognition (OCR):</strong> Process of converting image text into machine/digital text that can be edited and interacted with</li>
+<li><strong>Referring Expression Grounding:</strong> Being able to identify objects in an image from its natural language analog</li>
+</ul>
+</li>
+<li><strong>Details:</strong>
+<ul>
+<li>The web agents receive the task instruction, current screenshot of the webpage, and the history of previous actions at every single step</li>
+<li>The agent produces a thought and then an action, creating a new current screenshot in the process</li>
+<li>This then progresses into the next observation and repeats until the task is completed or the agent fails</li>
+<li><strong>Task Trajectory Generation:</strong>
+<ul>
+<li><strong>Single AxTree Agent:</strong> Most of the synthetic trajectories come from a single LLM agent being called on a AxTree representation, focusing on scale of trajectories</li>
+<li><strong>AxTree Multiagent:</strong> For higher-quality, sophisticated-reasoning trajectories, three separate frontier models are called into distinct roles
+<ul>
+<li><strong>Planner:</strong> Generates subgoal based on the overall task goal and the current progress toward that goal</li>
+<li><strong>Operator:</strong> Takes a browser action in hopes of completing subgoal</li>
+<li><strong>Verifier:</strong> Checks whether subgoal has been completed and repeats calls to the operator until subgoal has been complete</li>
+<li>Generating trajectories this way is more computationally costly since it involves three separate calls to expensive models</li>
+</ul>
+</li>
+<li><strong>Human Trajectories:</strong> Freelancers were given a variety of manually written and LLM-generated trajectories that were broken down into a series of subtasks</li>
+<li><strong>Website DAG:</strong> A particular website's navigational links will become nodes in a directed graph representing the website
+<ul>
+<li>Paths go up to a depth of four and an LLM is asked to create instructions down the path beginning from the homepage</li>
+<li>Useful for its computational efficiency since these trajectories are produced without the help of an LLM, allowing for massive scale</li>
+<li>These trajectories are error-free since the paths are known from the structure of the website</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Atomic Skill Trajectories:</strong>
+<ul>
+<li>Low-level interactions with the browser are the fundamental building blocks of how a web agent interacts with its environment</li>
+<li>These trajectories are produced by treating the subtasks of the larger human trajectories are atomic skill trajectories</li>
+<li>The Single AxTree agent is prompted as well for select skills</li>
+</ul>
+</li>
+<li>For <strong>Screenshot QA</strong> perception data, (screenshot, question) pairs that contain references to AxTree information, like element browser IDs, are excluded to make sure that questions and answers come solely from what can be observed visually on the site</li>
+<li><strong>MolmoWeb:</strong>
+<ul>
+<li>Built on Molmo2 and uses supervised fine-tuning (SFT) on MolmoWebMix</li>
+</ul>
+</li>
+<li>Synthetic data outperforms the human-sourced data
+<ul>
+<li>Humans exhibit more exploratory behavior</li>
+<li>The synthetic data is referring to the AxTree trajectories where the LLM has access to lots of semantic data</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Accomplishments:</strong>
+<ul>
+<li>MolmoWeb-8B performs better than SoM agents built on SOTA closed models that require richer input data (accessibility tree &amp; annotated screenshots) despite being a vision-only model</li>
+<li><strong>MolmoWebMix:</strong> Large dataset of web task demonstrations and web-GUI perception data
+<ul>
+<li>Perception data teaches the agent how to see</li>
+<li>Task demonstrations teach the agent how to act</li>
+<li>We need perception data to make the agents generalize well beyond just trying to imitate task trajectories</li>
+<li>The training mixture seems to do most of the heavy lifting as far as performance goes</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Questions:</strong>
+<ul>
+<li>How well does the concept of parallel rollouts scale to actual usage on deployment since it seems computationally expensive?</li>
+<li>Doesn't 10 retries per trajectory seem too generous during evaluation?</li>
+<li>How can RL be applied to web agents like MolmoWeb in order to bridge the pass@1 and pass@k gap that is currently present?
+<ul>
+<li>The VLM judge in the best-of-N selection process can be valuable for RL training, where an agent learns from its best trajectories</li>
+<li>Penalize agents for taking an action that sends them into an unrecoverable state (one of the leading causes for why parallel rollouts is used in the first place)</li>
+<li>Prioritize learning the optimal paths provided by parallel rollouts</li>
+<li>Section 6 of the paper about &quot;Error correction and restarts&quot; could exactly be an area where RL has potential for web agents</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

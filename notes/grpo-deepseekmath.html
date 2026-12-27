@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[GRPO] DeepSeekMath · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note math[display=block]{margin:.7em 0;overflow-x:auto;overflow-y:hidden;max-width:100%}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>[GRPO] DeepSeekMath</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<ul>
+<li><strong>Issue:</strong> LLMs inherently struggle with mathematical reasoning because of its rigid structure and complexity, stemming from the fact that next token prediction fails to generalize to mathematical logic
+<ul>
+<li>Proprietary models have made strides in mathematical reasoning but open-source models still trail far behind</li>
+</ul>
+</li>
+<li><strong>Unfamiliar Terms/Concepts:</strong>
+<ul>
+<li><strong>Pre-Training:</strong> Refers to the stage where a model is trained on massive, diverse datasets before fine-tuning for a specific purpose</li>
+<li><strong>Rejection Fine-Tuning (RFT):</strong> A method that filters and selects training examples for further fine-tuning after SFT
+<ul>
+<li>The model is given a question sampled from the SFT dataset (a question it has already seen before in pre-training)</li>
+<li>It generates multiple possible answers to that question, focusing on learning the correct path toward the answer not just the answer</li>
+<li>Out of the possible answers, incorrect answers are filtered out, leaving only the &quot;correct&quot; answers
+<ul>
+<li>Correct in this case is problem-dependent</li>
+<li>For this paper, it would mean a sound, mathematical proof or reasoning</li>
+</ul>
+</li>
+<li>The model is then furthered fine-tuned on these correct answers that were generated by filtering out possible answers</li>
+</ul>
+</li>
+<li><strong>Direct Preference Optimization (DPO):</strong> A method that trains a model on pairs of responses: One that is preferred and one that is rejected</li>
+</ul>
+</li>
+<li><strong>Details:</strong>
+<ul>
+<li><strong>Training Paradigm:</strong>
+<ul>
+<li><strong>Supervised Fine-Tuning (Phase 1: Warm-Up):</strong> Labeled data is used for the model to learn the format of what a correct answer is</li>
+<li><strong>Reinforcement Learning/Post-Training Methods (Phase 2: Optimization):</strong> After the model understands what a correct answer looks like, RL is used to encourage the model to explore multiple reasoning paths and only rewards it once the correct final outcome is achieved</li>
+<li>Therefore, it goes pre-training, SFT, then RL for final polishing of the model's reasoning</li>
+</ul>
+</li>
+<li><strong>GRPO:</strong>
+<ul>
+<li>Biggest difference between PPO is that GRPO <strong>does not</strong> use a learned critic model</li>
+<li>GRPO instead relies on the <strong>group's average performance</strong> as a baseline</li>
+<li>PPO uses a <strong>clipped surrogate objective function</strong> which essentially just restricts how much the policy can change after a single update
+<ul>
+<li>Improves stability and reduces divergence</li>
+</ul>
+</li>
+<li>GRPO is specifically designed for the refining phase of a model, not a replacement for basic learning
+<ul>
+<li>This stems from the fact that GRPO uses the average performance of the entire group size as the baseline to compare the current policy to</li>
+<li>If GRPO was used on an uninitialized model, the group would always be making guesses and never get any correct answers</li>
+<li>Therefore, GRPO relies on at least one sample from the group being correct</li>
+</ul>
+</li>
+<li>Whilst PPO uses a critic model to evaluate how good a certain action was, GRPO replaces that evaluation with a <strong>group relative</strong> comparison for that action with the entire group generated by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><msub><mi>θ</mi><mrow><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub></msub></mrow><annotation encoding="application/x-tex">\pi_{\theta_{old}}</annotation></semantics></math></span></li>
+<li>The <strong>biggest benefit</strong> in favor of GRPO is that it is more resource efficient since it does not need to learn a critic network</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Accomplishments/Takeaways:</strong>
+<ul>
+<li>Propose <strong>Group Relative Policy Optimization (GRPO)</strong>, an RL algorithm that is a variant of PPO, which improves mathematical reasoning</li>
+<li>Create a high-quality data selection pipeline for training</li>
+<li><strong>Online RL</strong> seems to outperform offline learning
+<ul>
+<li>GRPO makes use of online learning and training on the model's current exploration allows it to perform better than its previous version</li>
+</ul>
+</li>
+<li>How might we train models that are robust to noisy feedback in reward signals?</li>
+<li>Considering GRPO as a post-training method for open-source web agents because of its resource efficiency</li>
+<li>GRPO seems to be more efficient for <em>single-turn RL</em> rather than <em>multi-turn RL</em>, which would mean it would be less applicable to web agents
+<ul>
+<li>This means GRPO would excel more at reasoning tasks, where the LLM takes in an input and produces an output (a single-turn task)</li>
+<li>In web agents, every action will produce a new state which means that the current state is dependent on the history of actions</li>
+<li>This would be difficult to calculate the advantage for using GRPO since you have to calculate by comparing a group of completions for the <strong>exact same state</strong></li>
+<li>Multi-turn RL has many branching paths and states that can occur which means you would need to calculate the advantage for all of these states</li>
+<li><strong>GRPO</strong> also struggles in multi-turn RL since it does not learn a critic network</li>
+<li>This means <strong>credit assignment is difficult</strong> for tasks with <strong>sparse rewards</strong></li>
+</ul>
+</li>
+<li>Look more toward GiGPO that works to modify GRPO for long-horizon tasks and multi-turn RL</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

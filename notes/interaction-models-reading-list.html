@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interaction Models Reading List · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note math[display=block]{margin:.7em 0;overflow-x:auto;overflow-y:hidden;max-width:100%}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>Interaction Models Reading List</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<ul>
+<li><strong>DyaPlex</strong>:
+<ul>
+<li>A few important vocabulary terms:
+<ul>
+<li><strong>Monadic</strong>: Involving one person on their own</li>
+<li><strong>Dyadic</strong>: Involving two people (e.g. a dyadic conversation)</li>
+<li><strong>Backchanneling</strong>: Brief verbal and nonverbal cues made by a listener while another person is speaking in order to show attention/understanding</li>
+<li><strong>Full-Duplex</strong>: Information flowing both ways at the same time with no &quot;turn taking&quot;, allowing people interacting to interrupt and backchannel (we think of this as natural interaction)</li>
+<li><strong>Streaming</strong>: Similar to an online algorithm where we get incremental inputs and can output chunks without requiring the future (implemented with causal attention in this paper)</li>
+</ul>
+</li>
+<li>Each motion tick, one person's motion is tokenized into 22 integers
+<ul>
+<li>The 22 integers are structured in the following order: 6 upper-body, 6 hand, 6 lower-body, 4 face</li>
+<li>Depending on region, like upper-body vs. hand, the indices are put into &quot;bands&quot;
+<ul>
+<li>E.g. hand occupies the indices 1024-2047, so we can just add 1024 to the original integer</li>
+</ul>
+</li>
+<li>At this point in time after tokenization, each of the 22 integers will index into the embedding table, have their own residual stream, and have their own query projections</li>
+</ul>
+</li>
+<li>They use a time-aligned RoPE, which changes how the position is calculated to synchronize between speech and motion tokens
+<ul>
+<li>The position is calculated as <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>pos</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">⌊</mo><mfrac><mi>t</mi><msub><mi>L</mi><mrow><mi>s</mi><mi>t</mi><mi>e</mi><mi>p</mi></mrow></msub></mfrac><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\text{pos}(t)=\lfloor \frac{t}{L_{step}} \rfloor</annotation></semantics></math></span></li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>s</mi><mi>t</mi><mi>e</mi><mi>p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">L_{step}</annotation></semantics></math></span> is the token sequence length for one tick, where a tick is already unified between speech and motion intentionally</li>
+<li>Therefore, the position to rotate by in RoPE is just the tick the token belongs to</li>
+<li>Beyond RoPE, this position is also used to create the causal mask for the cross-attention layer</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>InteractiveWorld</strong>:
+<ul>
+<li>One of the issues using a simulated human agent that is an LLM</li>
+<li>Addresses a separate question from ELLSA-Bench and DyaPlex; this is using an <em>egocentric AI assistant</em> that is not embodied</li>
+<li>In its respective domain of egocentric assistants, it targets weaknesses previous contributions have of being static, where assistants only ever look over pre-recorded first-person videos and answer things post-hoc, not in real-time</li>
+<li>Provides closed-loop interaction environment for egocentric assistant and human interactions</li>
+<li>This is a fundamentally different problem that most robotics simulators don't address as the AI is not directly manipulating hardware or outputting actions; it is instead guiding the human agent through natural language</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On-Policy Distillation - Thinking Machines · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note math[display=block]{margin:.7em 0;overflow-x:auto;overflow-y:hidden;max-width:100%}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>On-Policy Distillation - Thinking Machines</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<ul>
+<li>Beautiful and super intuitive analogy used here between the difference of on-policy RL and off-policy distillation (remember SFT is a common form of off-policy training)
+<ul>
+<li>Learning to play chess, on-policy RL is like receiving no coaching and the <strong>sparse</strong> reward signal is whether you win or lose</li>
+<li>On the contrary, off-policy distillation is like you observing a grandmaster play and seeing these brilliant moves being done, but you yourself as the player will likely never be in these same board states to imitate these moves you saw</li>
+<li>The issue with <strong>off-policy training</strong> in general is that the student will likely not frequent the same contexts as the teacher model, meaning that it will struggle in unfamiliar environments not visited by the teacher</li>
+<li>This can cause severe divergence, and we would much rather have the student be able to <strong>recover from its own mistakes</strong></li>
+<li>The goal of <strong>on-policy distillation</strong> is to combine the on-policy aspects of RL, allowing the student to avoid mistakes in a direct way, while also having a teacher that will grade <strong>each of your own moves</strong> on a scale from &quot;brilliant&quot; to &quot;blunder&quot; in chess terms</li>
+<li>The biggest shift from RL to on-policy distillation is that on-policy distillation provides a <strong>dense reward signal</strong> since every move the student makes is being evaluated</li>
+</ul>
+</li>
+<li><strong>OPD</strong> is a cheap and powerful approach to post-training since it provides the advantages of on-policy training with dense reward signals</li>
+<li>For OPD, we use per-token reverse KL as our loss function to minimize, which provides us a few benefits:
+<ul>
+<li>It's computationally natural to compute our KL divergence with tokens generated under our student distribution since OPD is an <em>on-policy</em> post-training method</li>
+<li>Reverse KL is <strong>mode seeking</strong> meaning it looks for areas of the teacher model's distribution where probability mass is high during loss minimization and punishes the student model when it places probability on tokens where the teacher places near-zero probability</li>
+<li>Computational efficiency since we are calculating loss per-token, which means we don't need an entire rollout to complete in order to calculate loss, and we can use partial rollouts for training</li>
+<li>Trajectories are being generated by the cheaper and smaller student model</li>
+<li>We only need a single forward pass from the teacher model in order to get its log probabilities</li>
+</ul>
+</li>
+<li><strong>Key Takeaways:</strong>
+<ul>
+<li>OPD is extremely computationally efficient</li>
+<li>If the teacher policy is already contained within the student policy after SFT, OPD can effectively work in small batch sizes</li>
+<li>Shockingly, distilling from a single prompt will approximately match the same performance as distilling from a large set of prompts total at least on the math benchmark used in the blog (AIME24)
+<ul>
+<li><a href="https://thinkingmachines.ai/blog/on-policy-distillation/#distillation-can-effectively-reuse-training-data-for-data-efficiency" target="_blank" rel="noopener">https://thinkingmachines.ai/blog/on-policy-distillation/#distillation-can-effectively-reuse-training-data-for-data-efficiency</a> (results in this section)</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

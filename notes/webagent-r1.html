@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[WEBAGENT-R1] Training Web Agents via End-to-End Multi-Turn Reinforcement Learning · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note math[display=block]{margin:.7em 0;overflow-x:auto;overflow-y:hidden;max-width:100%}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>[WEBAGENT-R1] Training Web Agents via End-to-End Multi-Turn Reinforcement Learning</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<ul>
+<li><strong>Issue:</strong> Using current RL methods for training web agents has shown to be ineffective because of the multi-turn nature and dynamic complexity of web tasks.</li>
+<li><strong>Proposal:</strong> WebAgent-R1 is an end-to-end multi-turn RL framework for training more effective web agents. Uses <strong>dynamic context compression</strong> for long-horizon tasks to remove accumulated context memory overhead. Proposes <strong>M-GRPO</strong>, which is an adaptation of GRPO, for multi-turn tasks.
+<ul>
+<li>A large benefit is that it learns <strong>online</strong> and interacts with its environment to learn, which resolves the disconnect between the training data and the actual state of the environment
+<ul>
+<li>This is important since in dynamic environments like web tasks, offline data (e.g. from replay buffers) will not at all reflect the current state of the environment</li>
+<li>Current RL choices like offline learning and off-policy RL (sampling a minibatch from the replay buffer) both use outdated data from old policies that don't reflect the current environment state</li>
+</ul>
+</li>
+<li><strong>Entirely text-based</strong>, using raw HTML content as a prompt to pass into an LLM (very very different from MolmoWeb which uses a LLM and vision experts)</li>
+<li>Since it is text-based, needs a <strong>dynamic context compression</strong> technique to reduce the context size since raw HTML content can be hundreds of thousands of tokens across long-horizon tasks</li>
+</ul>
+</li>
+<li><strong>Unfamiliar Terms/Concepts:</strong>
+<ul>
+<li><strong>End-to-End RL:</strong> Just means that the entire online RL process is one unified pipeline that takes in raw input, passes it into the policy, and produces a final output</li>
+<li><strong>Offline RL:</strong> Agent learns from static, pre-collected data with no real-time environment interaction</li>
+<li><strong>Off-Policy RL:</strong> The policy the agent uses to interact with the environment and collect data for the replay buffer (the behavior policy) differs from the policy being evaluated and optimized (the target policy)
+<ul>
+<li>Allows agent to learn the optimal strategy while using an exploratory one to gather experience (important because we want a diverse set of data for training in the replay buffer)</li>
+</ul>
+</li>
+<li><strong>Behavior Cloning (BC):</strong> Imitation learning technique that trains an agent to mimic the behavior of expert trajectories by treating it as a supervised learning problem</li>
+</ul>
+</li>
+<li><strong>Details:</strong>
+<ul>
+<li>Authors mention other directions are &quot;orthogonal to our investigated problem ... can be conceptually integrated with our method as future work&quot;
+<ul>
+<li>Shows possibilities of using the work done in this paper to apply to VLM web agents since this paper relies solely on raw text input</li>
+</ul>
+</li>
+<li>Uses a BC-trained policy and then post-trains using M-GRPO (multi-turn GRPO)
+<ul>
+<li>MolmoWeb already uses SFT with expert demonstrations this paper shows that post-training with an RL algorithm can achieve results</li>
+<li>GiGPO is a promising direction or taking a look at M-GRPO</li>
+</ul>
+</li>
+<li>I believe if we wanted to apply RL to MolmoWeb we would need to have an entire interaction history, so we could see which actions took us into which states
+<ul>
+<li>Like in this paper it uses entire interaction histories which is why a context compression technique is needed</li>
+</ul>
+</li>
+<li>M-GRPO seems to be more favorable for dynamic environments</li>
+<li>If we were to apply GiGPO to MolmoWeb or web agents in general, we would need to log the entire interaction history of a trajectory/trajectory rollouts with all the actions and states
+<ul>
+<li>Using this log, we can group together similar states for the anchor states necessary for step relative groups to calculate those advantages</li>
+<li>The gradients would then need to be relayed back to BOTH the LLM and the vision expert</li>
+<li>This raises another concern since how will we be able to group together roughly similar states</li>
+<li>I think the most promising approach right now is comparing to see if two states share the same action space (e.g. they're able to perform the same actions on the same elements)</li>
+</ul>
+</li>
+<li>For e-commerce and &quot;read-only&quot; tasks (the opposite of this would be a task on GitLab that involves making a repository since this change would affect how another rollout might complete the task), GiGPO could prove to be very effective since fuzzy matched similar states are common</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

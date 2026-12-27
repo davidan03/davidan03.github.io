@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the Transformer: The Life of a Token · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note math[display=block]{margin:.7em 0;overflow-x:auto;overflow-y:hidden;max-width:100%}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>Inside the Transformer: The Life of a Token</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<ul>
+<li><strong>Preprocessing Stage</strong>:
+<ul>
+<li>This involves the DataLoader loading/tokenizing/chunking the training data based on sequence length and document packing</li>
+<li>Sequence length effectively determines the <em>max context length</em> of the model as it is the longest length seen in training
+<ul>
+<li>Sequence length determines how long one &quot;row&quot; is, with entire batched inputs being tensors of shape (B, L), where B is <code>batch_size</code> and L is <code>seq_len</code></li>
+<li>Document packing allows for many documents to be in the same row of this input tensor, assuming one document doesn't reach <code>seq_len</code>
+<ul>
+<li>This is why the segmentation mask is important, so we know where each document is when we are at position <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> and not attend to tokens in completely different documents</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Sets up input positions per document (for positional encodings like RoPE and YaRN) and segmentation masks to mark which tokens belong to which document (important for attention where we need to know which tokens to attend to)</li>
+<li>Usually, data is chunked and preprocessed ahead of time before training begins, so we can just feed this nicely packed data into our model</li>
+</ul>
+</li>
+<li><strong>Forward Pass</strong>:
+<ul>
+<li>Block-local vs. Global attention layers (Rnj-1.5 uses both)
+<ul>
+<li>Block-local can refer to something like sliding window attention (SWA) or chunked/block-local (fixed blocks) attention
+<ul>
+<li>SWA allows the current position to attend to the last <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span> tokens, while chunked attention splits the sequence into fixed blocks, where tokens within a block can attend to other tokens in the same block causally</li>
+<li>Just as an aside, SWA has its own issues with attention sinks, where if you drop the initial sink tokens from the sliding KV-cache window, the model performance can drop steeply
+<ul>
+<li>This can be mitigated by keeping a small cache of sink tokens</li>
+<li>The hypothesis behind this is that the initial tokens act as a garbage dump of probability mass when the model needs an option to do nothing, i.e. the probability mass needs to go somewhere, so it just throws it at the first token (usually a special &lt;BOS/&gt; token)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Note that this choice of <em>which tokens</em> a position can attend to and <em>how projections are shared</em> are two orthogonal design choices
+<ul>
+<li>E.g. GQA and SWA is a viable combination, i.e. splitting KV projections into <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span> groups to reduce total parameters while only calculating attention scores using the last <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span> tokens</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Quadratic <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></span> Attention vs. Linear <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span> Attention
+<ul>
+<li>Quadratic attention formulates the attention computation as follows: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>softmax</mtext><mo stretchy="false">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mrow><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></mrow></msub></msqrt></mfrac><mo stretchy="false">)</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">\text{softmax}(\frac{QK^T}{\sqrt{d_{head}}})V</annotation></semantics></math></span></li>
+<li>Linear attention rearranges this formulation by firstly removing the softmax operation since having the softmax forces the attention scores matrix <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">QK^T</annotation></semantics></math></span> to be calculated first, leading to an <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>×</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">L \times L</annotation></semantics></math></span> matrix, which grows the KV cache with respect to the length of the sequence
+<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup><mo stretchy="false">)</mo><mi>V</mi><mo>=</mo><mi>Q</mi><mo stretchy="false">(</mo><msup><mi>K</mi><mi>T</mi></msup><mi>V</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(QK^T)V = Q(K^TV)</annotation></semantics></math></span>, yielding a <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>T</mi></msup><mi>V</mi></mrow><annotation encoding="application/x-tex">K^TV</annotation></semantics></math></span> matrix of size <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></mrow></msub><mo>×</mo><msub><mi>d</mi><mrow><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">d_{head} \times d_{head}</annotation></semantics></math></span> instead of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">QK^T</annotation></semantics></math></span> of size <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>×</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">L \times L</annotation></semantics></math></span></li>
+<li>This <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>T</mi></msup><mi>V</mi></mrow><annotation encoding="application/x-tex">K^TV</annotation></semantics></math></span> matrix is then treated like a hidden state matrix, similar to an RNN, that is added to with each new token's dot product <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>t</mi></msub><msubsup><mi>v</mi><mi>t</mi><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">k_{t}v_{t}^T</annotation></semantics></math></span>, and subsequently queried using <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>q</mi><mi>t</mi><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">q_{t}^T</annotation></semantics></math></span></li>
+</ul>
+</li>
+<li>This is a very elementary look into linear attention, and in practice, there are many memory, computation, and performance optimizations made to make it perform on-par if not better than pure quadratic attention</li>
+<li>The main tradeoff between these two methods of computing attention is <em>capacity versus efficiency</em>
+<ul>
+<li>Quadratic attention allows for every past query and key to be stored in this huge matrix, allowing for greater capacity to store previous knowledge at the cost of the KV cache growing and getting slower with each new token generated</li>
+<li>Linear attention allows for each new token to only cost <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msubsup><mi>d</mi><mrow><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(d_{head}^2)</annotation></semantics></math></span> since <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>T</mi></msup><mi>V</mi></mrow><annotation encoding="application/x-tex">K^TV</annotation></semantics></math></span> doesn't grow with context size, but the hidden states matrix can get diluted and information may be lost</li>
+<li>In practice, architectures will often interleave linear layers with full-attention layers
+<ul>
+<li>This gives models the benefits of linear attention (cheap costs) without sacrificing the capacity of full-attention layers (long-range retrieval)</li>
+<li>Hybrid attention layers like these are the most common implementation of attention nowadays</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>RMSNorm (Root Mean Square Layer Normalization)
+<ul>
+<li>Normalization technique used in prenorm and/or postnorm input/output to stabilize training of deep networks</li>
+<li>The core idea is that we want &quot;the typical coordinate to be around 1&quot;</li>
+<li>In order to do so, let's use the following RMS and RMSNorm formulas, where <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span> is the size of the hidden dimension and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span> is a tiny value to avoid division by 0:
+<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>RMS</mtext><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>⃗</mo></mover><mo stretchy="false">)</mo><mo>=</mo><msqrt><mfrac><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>h</mi></msubsup><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow><mi>h</mi></mfrac></msqrt></mrow><annotation encoding="application/x-tex">\text{RMS}(\vec{x})=\sqrt{ \frac{\sum_{i=0}^h x_{i}^2}{h} }</annotation></semantics></math></span></li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>RMSNorm</mtext><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>⃗</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mfrac><mover accent="true"><mi>x</mi><mo>⃗</mo></mover><mrow><mtext>RMS</mtext><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>⃗</mo></mover><mo stretchy="false">)</mo><mo>+</mo><mi>ϵ</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{RMSNorm}(\vec{x})=\frac{\vec{x}}{\text{RMS}(\vec{x}) + \epsilon}</annotation></semantics></math></span></li>
+<li>Notice that if we pull <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span> out of the RMS equation, we get the L2 norm of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>x</mi><mo>⃗</mo></mover></mrow><annotation encoding="application/x-tex">\vec{x}</annotation></semantics></math></span>, and when we divide a vector by its L2 norm, we get a unit vector</li>
+<li>Disregarding <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span>, we now get: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>RMSNorm</mtext><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>⃗</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msqrt><mi>h</mi></msqrt><mo>×</mo><mover accent="true"><mi>x</mi><mo>⃗</mo></mover></mrow><msqrt><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>h</mi></msubsup><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mfrac></mrow><annotation encoding="application/x-tex">\text{RMSNorm}(\vec{x})=\frac{\sqrt{h} \times \vec{x}}{\sqrt{\sum_{i=0}^h x_{i}^2}}</annotation></semantics></math></span></li>
+<li>This then becomes <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>RMSNorm</mtext><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>⃗</mo></mover><mo stretchy="false">)</mo><mo>=</mo><msqrt><mi>h</mi></msqrt><mo>×</mo><mover accent="true"><mi>x</mi><mo>~</mo></mover></mrow><annotation encoding="application/x-tex">\text{RMSNorm}(\vec{x})=\sqrt{h} \times \tilde{x}</annotation></semantics></math></span>, where <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>x</mi><mo>~</mo></mover></mrow><annotation encoding="application/x-tex">\tilde{x}</annotation></semantics></math></span> is the unit vector of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>x</mi><mo>⃗</mo></mover></mrow><annotation encoding="application/x-tex">\vec{x}</annotation></semantics></math></span></li>
+<li>Therefore, we've essentially obtained the unit vector of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>x</mi><mo>⃗</mo></mover></mrow><annotation encoding="application/x-tex">\vec{x}</annotation></semantics></math></span> and multiplied each of its coordinates by the square root of the hidden dimension</li>
+</ul>
+</li>
+<li>It's not immediately apparent but this has actually gave us the exact result we wanted at the beginning of the normalization layer! (&quot;the typical coordinate to be around 1&quot;)</li>
+<li>Let's firstly get the L2 norm of our new normalized vector
+<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>h</mi></msubsup><mo stretchy="false">(</mo><msqrt><mi>h</mi></msqrt><mo>×</mo><msub><mi>x</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt><mo>=</mo><msqrt><mrow><mi>h</mi><mo>×</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>h</mi></msubsup><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt><mo>=</mo><msqrt><mi>h</mi></msqrt><mo>×</mo><msqrt><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>h</mi></msubsup><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{ \sum_{i=0}^h (\sqrt{ h } \times x_{i})^2}=\sqrt{ h \times \sum_{i=0}^h x_{i}^2}=\sqrt{h} \times \sqrt{\sum_{i=0}^h x_{i}^2}</annotation></semantics></math></span></li>
+<li>However, recall that our coordinates of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>x</mi><mo>⃗</mo></mover></mrow><annotation encoding="application/x-tex">\vec{x}</annotation></semantics></math></span> are normalized so that it is now a unit vector, so the last expression simplies to simply <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>h</mi></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{h}</annotation></semantics></math></span></li>
+</ul>
+</li>
+<li>So, the length of our normalized vector is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>h</mi></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{h}</annotation></semantics></math></span>
+<ul>
+<li>Now, if we recall our L2 norm formula, we can recognize that the squared L2 norm (squared length) is the same as the sum of the squared coordinates of our vector</li>
+<li>Using this, we get that the sum of the squared coordinates of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>x</mi><mo>⃗</mo></mover></mrow><annotation encoding="application/x-tex">\vec{x}</annotation></semantics></math></span> is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span>, and we are dividing that sum across <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span> different coordinates</li>
+<li>This means on average, each squared coordinate is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>h</mi><mi>h</mi></mfrac><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\frac{h}{h}=1</annotation></semantics></math></span></li>
+<li>A squared size of 1 roughly means a size of about 1!</li>
+</ul>
+</li>
+<li>The last part to this layer is a learned weights vector that is applied as an elementwise product to our RMSNorm'ed vector, giving our model the option to scale coordinates after normalization</li>
+</ul>
+</li>
+<li>MLP (and gated MLPs)
+<ul>
+<li>A <strong>GLU</strong> (gated linear unit) is a type of nonlinear MLP layer that is gated or multiplicative rather than a pointwise activation (ReLU, GELU, Swish)</li>
+<li>In the case of this blog, the transformer uses GeGLU
+<ul>
+<li>Notice that basically all gated layers make use of a traditional pointwise activation function (for GeGLU, it's GELU)</li>
+</ul>
+</li>
+<li>GLUs take on this typical form: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>GLU</mtext><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mi>V</mi></msub><mi>X</mi><mo stretchy="false">)</mo><mo>⊙</mo><mi>σ</mi><mo stretchy="false">(</mo><msub><mi>W</mi><mi>G</mi></msub><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{GLU}(X)=(W_{V}X)\odot\sigma(W_{G}X)</annotation></semantics></math></span>, where <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi></mrow><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></span> is a generic symbol for the activation function of choice, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>V</mi></msub></mrow><annotation encoding="application/x-tex">W_V</annotation></semantics></math></span> is the projection matrix that determines the &quot;content&quot; of the input, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">W_G</annotation></semantics></math></span> is the conditional gate that determines how much of each feature should pass and the activation function enforces that
+<ul>
+<li>Although the activation function, like GELU, converts dimensions into an actual gated score, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">W_G</annotation></semantics></math></span> is called the gate matrix because it learns to determine which parts of the input should trigger the gate to be &quot;open&quot; or &quot;closed&quot;</li>
+<li>Side note: GELU can actually output negative numbers, so gate isn't a strict definition here, mainly a historical term that came from using ReLU as the activation function in a GLU</li>
+</ul>
+</li>
+<li>The entire MLP equation for this particular LLM looks like: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>MLP</mtext><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>W</mi><mrow><mi>d</mi><mi>o</mi><mi>w</mi><mi>n</mi></mrow></msub><mo stretchy="false">(</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mi>V</mi></msub><mi>X</mi><mo stretchy="false">)</mo><mo>⊙</mo><mtext>GELU</mtext><mo stretchy="false">(</mo><msub><mi>W</mi><mi>G</mi></msub><mi>X</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{MLP}(X)=W_{down}((W_{V}X)\odot\text{GELU}(W_{G}X))</annotation></semantics></math></span></li>
+<li>So the whole equation just adds the down projection matrix to project the GLU's result back to the residual stream's dimensions</li>
+<li>If the attention layer gathers context for each position by absorbing relational information from surrounding positions, then the MLP takes these enriched, contextualized vectors as inputs and learns nonlinear relationships with the input that encode important information for each position, like factual information, which helps the overall language model make better predictions downstream</li>
+<li>The MLP layers of a transformer contain the bulk of the parameters of the model, so it is traditionally thought of as the memory and storage place of the transformer</li>
+</ul>
+</li>
+<li>Multi-Head Attention (MHA)
+<ul>
+<li><strong>Grouped Query Attention</strong> (GQA) reduces the size of our KV cache by a factor of the group size
+<ul>
+<li>Crucially, the group size is the <strong>number of query heads</strong> in a group, which is also the number of attention heads in the group</li>
+<li>For all query heads in a single group, they compute attention scores/weights with the same key head and calculate a weighted average of value vectors with the same value head</li>
+<li>GQA allows for a reduced size KV cache, as the size of the actual key and value projection matrices are smaller from grouping heads together</li>
+<li>Remember, query heads drive the attention calculation; it's like how many distinct questions can the transformer ask in a specific attention layer</li>
+</ul>
+</li>
+<li>After splitting query and key projections into query and key heads, the head vectors go through RMSNorm and then YaRN to encode positional information, more on that later</li>
+<li>Important to know that the end output of individual attention heads, that being the weighted average of value vectors, are independent from each other when they're concatenated together then projected back to the residual stream's dimensions
+<ul>
+<li>This means that one attention head will never affect another's information before it goes back into the residual stream</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

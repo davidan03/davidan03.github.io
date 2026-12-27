@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[GiGPO] Group-in-Group Policy Optimization for LLM Agent Training · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note math[display=block]{margin:.7em 0;overflow-x:auto;overflow-y:hidden;max-width:100%}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>[GiGPO] Group-in-Group Policy Optimization for LLM Agent Training</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<ul>
+<li><strong>Issue:</strong> Group-based RL advancements, such as GRPO, are significantly hindered by their abilities in multi-turn tasks. Unlike single-turn tasks, multi-turn RL progresses through a series of steps where new states depend on previous states and actions, and rewards are often sparse, making credit assignment difficult.</li>
+<li><strong>Proposal:</strong> Group-in-Group Policy Optimization (GiGPO) is proposed to achieve precise credit assignment in long-horizon, multi-turn tasks while keeping the favorable things of group-based RL (e.g. critic-free, memory freed up, and stable convergence).</li>
+<li><strong>Details:</strong>
+<ul>
+<li>How are hashmaps used for state relative advantages?
+<ul>
+<li>Maps the unique states -&gt; list of tuples of (action_i, reward_i) taken from that specific state throughout all <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span> trajectories</li>
+</ul>
+</li>
+<li>Ablation studies?
+<ul>
+<li>Process of removing or altering components of a trained model to isolate and evaluate behavior and changes to behavior as a result</li>
+<li>Helps to determine important components and reveals how different parts of the model can affect the accuracy</li>
+</ul>
+</li>
+<li>Chain-of-Thought (CoT)?
+<ul>
+<li>Technique of generating intermediate reasoning/planning steps before giving a final response</li>
+<li>Still considered a single-turn task despite being used for complex tasks since it does not involve back and forth dialogue with the user but rather just the original prompt</li>
+</ul>
+</li>
+<li>Is the base model not being fine-tuned before RL? (Section 5.5)
+<ul>
+<li>Why is the model having so many redundant states even though it should be relatively <em>okay</em> at these tasks even before RL?</li>
+<li><strong>Answer:</strong> The model already went through SFT but specifically for single-turn, reasoning tasks; therefore, it will still struggle in the early stages of adapting to multi-turn environments</li>
+</ul>
+</li>
+<li>Anchor state grouping relies on <strong>identical</strong> states which may be difficult to detect in highly complex environments with noise</li>
+<li><strong>Appendix E.3</strong>
+<ul>
+<li>Shows promise in VLM settings where inputs involve both perception and natural language</li>
+<li>Still needs to be seen what can be done here since the environments used are fairly basic 2D games</li>
+<li>However, shows that GiGPO has potential for generalizing to environments beyond just text input</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Unfamiliar Terms/Concepts:</strong>
+<ul>
+<li><strong>Credit Assignment Problem:</strong> Challenge of assigning blame/responsibility to specific past actions for a reward.
+<ul>
+<li>The impact of an individual action may only reveal itself much later in the episode</li>
+</ul>
+</li>
+<li><strong>Sparse Rewards:</strong> When rewards are not handed out often, often happening in environments when an agent only receives a reward for rare, specific, and usually final events. This is in contrast to environments where an agent receives rewards for intermediate steps.</li>
+</ul>
+</li>
+<li><strong>Key Insights:</strong>
+<ul>
+<li>Preserves the appealing benefits of group-based RL post-training algorithms like GRPO (e.g. critic-free, memory efficient, computationally efficient)</li>
+<li>Addresses GRPO's problem of credit assignment for long-horizon tasks and tasks with sparse rewards because its advantage calculation only takes into consideration entire trajectories</li>
+<li>Uses a &quot;nested&quot; outlook on calculating the advantage
+<ul>
+<li>Imitate vanilla GRPO by calculating the macro-level trajectory advantage, so we get a holistic scalar that represents the trajectory in its entirety</li>
+<li>On the step-level, group together <strong>identical</strong> states (this is a key detail for later on in the drawbacks of this algorithm) into a single <strong>anchor state grouping</strong>, which is the key proposal of the paper
+<ul>
+<li>These identical state visits will come from multiple trajectories in our overall group of size <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span></li>
+<li>Within these anchor state groupings, we look at the list of (action, reward) pairs that were taken at this state</li>
+<li>From here, we can ingrain better credit signals to individual actions on a step-level since we can directly evaluate how good a particular action was at this state</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Looking more broadly, after using this nested approach to credit assignment and advantage calculation, we can combine the advantages into a single advantage that describes the advantage of taking a particular action</li>
+<li>A <strong>big issue</strong> that has yet to be played around with much, though, is that the anchor state groupings rely on an <strong>identical</strong> state
+<ul>
+<li>This could be a cause for concern in complex environments where identical states do not appear often because of noise or small shifts in states</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PivotOPD · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note math[display=block]{margin:.7em 0;overflow-x:auto;overflow-y:hidden;max-width:100%}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>PivotOPD</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<p><a href="https://arxiv.org/pdf/2609.40285" target="_blank" rel="noopener">https://arxiv.org/pdf/2609.40285</a></p>
+<ul>
+<li>
+<p>Action-Namer: Qwen3-VL-235B (API-based)</p>
+<ul>
+<li>doesn't receive a hint but gets extra information by seeing the entire trajectory and reward of the trajectory for pivot detection</li>
+<li>action-namer returns a JSON block with:
+<ul>
+<li>an episode summary,</li>
+<li>a trajectory-level lesson,</li>
+<li>one-sentence lessons for the turns it picks,</li>
+<li>a <code>&lt;correct_action step=&quot;N&quot;&gt;</code> block naming the gold action for each picked turn</li>
+</ul>
+</li>
+<li>at each turn <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span>, if <code>gold_action</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo mathvariant="normal">≠</mo></mrow><annotation encoding="application/x-tex">\ne</annotation></semantics></math></span> <code>student_action</code>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span> is a <strong>pivotal turn</strong>
+<ul>
+<li>the privileged self-teacher is given this golden action as a hint during <strong>preventive distillation</strong> (reason toward the golden action without mentioning this hint)</li>
+<li>every pivot turn results in its <em>own</em> recovery chain</li>
+</ul>
+</li>
+<li>for <strong>recovery distillation</strong>, the action-namer is sampled up to <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span> times after the pivotal turn to see what the next best action is
+<ul>
+<li>the privileged self-teacher is given these recovery actions as hints similar to the hint given at the pivotal turn</li>
+<li>these recovery actions are conditioned on the pivotal turn failed action from the student (golden action is never executed only sampled)</li>
+<li>when the action-namer is sampled it lists a suitable recovery action, the self-teacher receives this action as a hint and executes a new action effectively creating a branch from the original trajectory's pivotal turn. this action-namer + self-teacher execution chain continues <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span> times
+<ul>
+<li>the self-teacher is conditioned on its own recovery actions when predicting later ones</li>
+<li>the action-namer is conditioned on the recovery actions actually generated by the self-teacher</li>
+<li>the student is supervised on the <strong>self-teacher's recovery chain</strong> (forward KL)</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>Student for PivotOPD: OpenWebRL-4B-SFT</p>
+</li>
+<li>
+<p>Teacher for PivotOPD: OpenWebRL-4B-SFT w/ privileged context</p>
+<ul>
+<li>is given hints for both preventive and recovery distillation</li>
+</ul>
+</li>
+<li>
+<p><strong>Reverse KL</strong>: samples from student; teacher judges; mode-seeking (teacher would place more probability on the same tokens the student places low probability on, so student is moved toward these peaks); only affects what the student can sample (e.g. cannot push student toward teacher tokens if the student would never predict those tokens)</p>
+</li>
+<li>
+<p><strong>Forward KL</strong>: samples from teacher; student studies; mean-seeking; pushes student toward teacher tokens (moves student behavior off-policy toward tokens it wouldn't have sampled)</p>
+</li>
+<li>
+<p>Questions for Future:</p>
+<ul>
+<li>What can we do to filter if recovery actions are bad in the recovery chain?</li>
+<li>Do the hints change the logprobs of the self-teacher?</li>
+</ul>
+</li>
+<li>
+<p>Questions:</p>
+<ul>
+<li>Where should we put the preventive/recovery hints? (system prompt at that turn?)</li>
+</ul>
+</li>
+<li>
+<p>Things to remember:</p>
+<ul>
+<li>Log every recovery action and spot-check a sample before trusting a run</li>
+<li>We use all trajectories successful &amp; failed. Successful trajectories can contain pivotal turns/mistakes for training</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>
