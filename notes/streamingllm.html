@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamingLLM - MIT HAN Lab · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note .katex.disp{display:block;margin:.7em 0;max-width:100%;overflow-x:auto;overflow-y:hidden}.note .mdisp{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.55em .3em;margin:.7em 0}.note .katex.wide{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>StreamingLLM - MIT HAN Lab</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<p>Link: <a href="https://hanlab.mit.edu/blog/streamingllm" target="_blank" rel="noopener">https://hanlab.mit.edu/blog/streamingllm</a></p>
+<ul>
+<li>This blog covers the discovery of attention sinks in transformers and how naive sliding window attention (SWA), initially created to reduce the memory footprint of the KV cache during inference, revealed this curious quirk of using softmax for attention calculations</li>
+<li>The original question to be solved: How can we improve the design of transformers to handle sequences longer than what was seen in training?
+<ul>
+<li>Dense attention results in a KV cache that continues growing with sequence length and attending to every previous token is often wasteful and inefficient</li>
+<li>Sliding window attention solves the KV cache issue by keeping it a constant window size, but performance dramatically decreases once size is capped...</li>
+</ul>
+</li>
+<li>Attention sinks were discovered by analyzing attention patterns with dense attention and SWA across heads and layers of a Llama transformer
+<ul>
+<li>Dense attention scores showed that the model would consistently place emphasis on earlier tokens, which was surprising since these tokens were often beginning of sequence markers or trivial articles like &quot;the&quot; and &quot;a&quot;</li>
+<li>In the SWA implementation of the model, researchers identified that once the KV cache reached capacity (i.e. the K and V cached matrices reached the size of the window), perplexity exponentially increased
+<ul>
+<li>This corresponds to when the earliest tokens in the sequence are evicted!</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>With these two patterns in hand, we can see that there is some sort of phenomenon occurring with the initial tokens in a sequence
+<ul>
+<li>When the model needs to &quot;throw away&quot; attention or use specific positions as a &quot;sink&quot; (term borrowed from graph theory), it chooses to use the initial tokens in the sequence that don't often carry much meaning</li>
+<li>The model learns to do this because of an inherent flaw with softmax
+<ul>
+<li>Attention weights must always sum to 1, so even when the current token has no useful information to provide, it must put the attention somewhere</li>
+<li>This attention ends up on what we call the &quot;sink tokens&quot;</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Learning about this behavior allows for an elegantly simple solution
+<ul>
+<li>We just keep the initial tokens in the sequence always in the KV cache!</li>
+<li>This allows the model to consistently have access to an attention garbage can of sorts to throw away unwanted attention</li>
+</ul>
+</li>
+<li>But is this the best way to go about things?
+<ul>
+<li>The author initially experimented by always keeping the first 4 tokens in the sequence in the KV cache</li>
+<li>Although this worked well and resolved the perplexity issue for SWA, this approach still didn't address the issue of arbitarily using initial tokens as sink tokens</li>
+<li>We can instead learn a special sink token placed at the very beginning of each pretraining example, where we can match the performance of using 4 sink tokens with only 1 learned sink token!</li>
+<li>OpenAI's gpt-oss technical report even went a step further and formed an even more simple solution
+<ul>
+<li>They use a single learned scalar value per attention head, which reduces the parameter count, as an attention sink that is used in the softmax calculation</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Although the idea of attention sinks is relatively simple and you can quickly gain the intuition behind it, I think this entire story goes to show how sometimes the most important breakthroughs are found by digging deeper into things that people often overlook
+<ul>
+<li>The author states it explicitly in the blog, but research directions don't always need to take on a deeply theoretical form; sometimes, the most important problems are right in front of us waiting to be discovered</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>
