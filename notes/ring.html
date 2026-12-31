@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The One RING: a Robotic Indoor Navigation Generalist · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note .katex.disp{display:block;margin:.7em 0;max-width:100%;overflow-x:auto;overflow-y:hidden}.note .mdisp{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.55em .3em;margin:.7em 0}.note .katex.wide{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>The One RING: a Robotic Indoor Navigation Generalist</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<ul>
+<li><strong>Current Issue:</strong> Almost all navigation policies are trained for a specific robot embodiment and even just minor changes to an embodiment can cause a policy to fail between robots. With the rise of custom robots and hardware, it is increasingly important that there is a strategy to train navigation policies that generalize between robot embodiments.
+<ul>
+<li><strong>Robot embodiment:</strong> refers to the physical forms that an AI agent might take on to interact with the physical world
+<ul>
+<li>Examples include industrial arms and mobile/humanoid robots</li>
+</ul>
+</li>
+<li><strong>Robot platform:</strong> the actual physical hardware, chassis, sensors, and computing power, that makes up the robot</li>
+</ul>
+</li>
+<li>The paper proposes <strong>RING</strong> as a single policy that generalizes across many embodiments
+<ul>
+<li>It is an <strong>embodiment-agnostic</strong> policy, meaning it is independent of embodiments</li>
+<li>RING is trained <strong>purely</strong> in sim and uses randomization over different robot embodiments in order to achieve the desired result of robust generalization to the real-world</li>
+</ul>
+</li>
+<li>Embodiment has a great influence over behavior, e.g. a low-profile robot can duck under things while a larger robot may need to learn a more conservative route
+<ul>
+<li>This means that policies trained on one design or several do not generalize well outside of that specific range</li>
+</ul>
+</li>
+<li><strong>High-Level Training:</strong>
+<ul>
+<li>RING is first trained on expert trajectories from <strong>1 million</strong> randomized embodiments in the AI2-THOR simulator
+<ul>
+<li>Each embodiment has a collider box of varying dimensions and cameras with randomized parameters, which are placed randomly within the collider box
+<ul>
+<li><strong>Camera parameters often include</strong> FOV, focal length, lens distortion, exposure/brightness/contrast, noise, resolution, etc.</li>
+<li>Cameras serve as observation sources which the agent observes from</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>After being trained on expert trajectories, RING is fine-tuned with on-policy RL in the simulator</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

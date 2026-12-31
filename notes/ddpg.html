@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[DDPG] Continuous Control with Deep Reinforcement Learning · david an</title>
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>:root{--bg:#DCC792;--ink:#053229;--mute:#355E58;--line:rgba(5,50,41,.26);--amber:#C9603F;--serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;color-scheme:light}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;background:none}.paper{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 25%,#E9D8AB 0,#DCC792 55%,#CFB97E 100%);transform:translateZ(0)}.grain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transform:translateZ(0)}a{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{color:var(--amber)}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:3px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<style>.page{position:relative;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,96px) 24px 96px}header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 28px;margin-bottom:clamp(36px,7vh,64px)}.name{font:600 30px/1.1 var(--serif);letter-spacing:-.01em;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px 22px}nav a{text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1.5px solid transparent}nav a:hover{color:var(--ink)}nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}</style><style>.note h1{font:600 28px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}.back{margin:0 0 1.8em;font-size:16px;color:var(--mute)}.note ul,.note ol{margin:.3em 0;padding-left:1.25em}.note li{margin:.3em 0}.note li>p{margin:0;max-width:none}.note>ul{padding-left:1.1em}.note li::marker{color:var(--mute)}.note code{font:.82em ui-monospace,Menlo,Consolas,monospace;background:rgba(5,50,41,.08);padding:.1em .35em;border-radius:3px}.note math{font-size:1.05em}.note .katex.disp{display:block;margin:.7em 0;max-width:100%;overflow-x:auto;overflow-y:hidden}.note .mdisp{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.55em .3em;margin:.7em 0}.note .katex.wide{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}.note a{overflow-wrap:anywhere}@media (max-width:520px){.note h1{font-size:24px}}</style>
+<div class="paper" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .12  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div class="page">
+<header>
+<p class="name"><a href="../" style="text-decoration:none">david an</a></p>
+<nav aria-label="sections">
+<a href="../#about">about me</a>
+<a href="../#publications">publications</a>
+<a href="../#notes" aria-current="page">notes</a>
+</nav>
+</header>
+<main class="note">
+<h1>[DDPG] Continuous Control with Deep Reinforcement Learning</h1>
+<p class="back"><a href="../#notes">all notes</a></p>
+<ul>
+<li>Key difference between DDPG and DQN is the DDPG can represent a continuous action space, not just continuous state space
+<ul>
+<li>This means that our actions can take on any value from the real number line instead of only discrete values, like 0, 1, 2, 3, etc.</li>
+</ul>
+</li>
+<li>Therefore, we can think of DDPG as the analog to DQN in the world of deep learning for continuous action spaces</li>
+<li>DDPG is <strong>off-policy</strong> and an <strong>actor-critic</strong> algorithm
+<ul>
+<li>As it is actor-critic, it is a hybrid between a policy-based (actor) and value-based (critic) method</li>
+<li>Since it takes from Deep Q-Learning, we know the critic takes from the approaches in Q-Learning, which means it is off-policy in the sense that updates are made with the best possible action in mind rather than what was actually taken in the trajectory</li>
+</ul>
+</li>
+<li>We use a target Q network in order to stabilize our critic's updates
+<ul>
+<li>Typically in Deep Q-Learning, updates are inherently unstable as updates utilize bootstrapping</li>
+<li>Updates to our action value function rely on current estimates of our action value function</li>
+<li>Therefore, we instead propose a target Q network that is initialized along with our critic</li>
+<li>We take our estimates of the action value function from this target Q network and use those estimates for updates instead of using the same network for both updates and bootstrapping</li>
+<li>While the main critic is optimized by minimizing a loss function, the target Q network slowly tracks the learned weights of the critic in order to keep estimates stable</li>
+</ul>
+</li>
+<li>The paper also proposes the usage of a replay buffer, which is typically stored as a queue, that stores past experiences of the agent
+<ul>
+<li>The need for this arises from the fact that consecutive transitions are highly correlated with each other</li>
+<li>If a network is trained on these highly correlated experiences, it could overfit to these specific local experiences rather than generalizing to a broad range of experiences</li>
+<li>Therefore, a replay buffer that contains previous experiences can be used after a certain threshold of training has occurred</li>
+<li>Then, the agent can sample a random minibatch from the replay buffer for each update</li>
+<li>This ensures the network learns from a diverse range of uncorrelated transitions simultaneously</li>
+</ul>
+</li>
+<li>We assume that our environment is <strong>fully-observed</strong>
+<ul>
+<li>Therefore, our agent can access the complete state of the world from the observation it receives</li>
+<li>This is in contrast to <strong>partially-observed</strong> environments where the history of observation, action pairs are needed to describe the current state
+<ul>
+<li>For example, if we get a snapshot of an image in the air, we cannot predict its next state without knowing its velocity and direction</li>
+<li>These can be gathered from previous observation, action pairs to infer the velocity and direction leading to the next state</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>We account for stochasticity in our initial state distribution, transition dynamics, and reward function
+<ul>
+<li>Because our environment could be stochastic, this is accounted for in our transition dynamics</li>
+</ul>
+</li>
+<li>Our goal in DDPG is to <strong>maximize</strong> our objective function <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi></mrow><annotation encoding="application/x-tex">J</annotation></semantics></math></span>, where:
+<span class="mdisp"><span class="katex wide"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mi>J</mi></mstyle></mrow><annotation encoding="application/x-tex">\displaystyle J</annotation></semantics></math></span><span class="katex wide"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow><mo>=</mo><msub><mi mathvariant="double-struck">E</mi><mrow><msub><mi>r</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>s</mi><mi>i</mi></msub><mo>∼</mo><mi>E</mi><mo separator="true">,</mo><msub><mi>a</mi><mi>i</mi></msub><mo>∼</mo><mi>π</mi></mrow></msub><mo stretchy="false">[</mo><msub><mi>R</mi><mn>1</mn></msub><mo stretchy="false">]</mo></mstyle></mrow><annotation encoding="application/x-tex">\displaystyle {}= \mathbb{E}_{r_{i},s_{i}\sim E,a_{i}\sim\pi}[R_{1}]</annotation></semantics></math></span></span>
+<ul>
+<li>This objective function is simply the expected value of our return from the first time step, which makes sense why we would want to maximize</li>
+<li>The ~ operators mean &quot;is sampled from&quot; or &quot;is distributed according to&quot;</li>
+</ul>
+</li>
+<li>The <strong>discounted state visitation distribution</strong> or <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ρ</mi><mi>π</mi></msup></mrow><annotation encoding="application/x-tex">\rho^{\pi}</annotation></semantics></math></span> describes how frequently visited a particular state is
+<ul>
+<li>It is discounted by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi></mrow><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></span> because, oftentimes, the outcome of an episode can be determined by the earlier states and actions taken rather than what occurs in between</li>
+<li>The distribution outputs back a single state <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> weighed by how often it appears in trajectories</li>
+</ul>
+</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span> typically denotes a <strong>deterministic policy</strong>, like in this paper</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span> denotes the parameters (weights and biases) of a neural network</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> is our <strong>Critic</strong> network</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span> is our <strong>Actor</strong> network</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Q</mi><mo lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">Q'</annotation></semantics></math></span> is our <strong>Target Critic</strong> network</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>μ</mi><mo lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">\mu'</annotation></semantics></math></span> is our <strong>Target Actor</strong> network</li>
+<li>Because DDPG is <strong>off-policy</strong>, we can learn <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Q</mi><mi>μ</mi></msup></mrow><annotation encoding="application/x-tex">Q^{\mu}</annotation></semantics></math></span> using transitions from a stochastic behavior policy <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>, which addresses the <strong>exploration-exploitation tradeoff</strong></li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> is trained on noisy transitions from <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>, which were stored in the replay buffer</li>
+<li>Therefore, our Critic is trained to look at every single action, including those that were exploratory</li>
+<li>From this, the Critic develops a comprehensive look over the action space</li>
+<li>The Actor then takes advantage of this and acts greedily now that the Critic has been trained on a diverse set of samples</li>
+<li>Neural networks for RL face the challenge that they expect samples that are independent and identically distributed
+<ul>
+<li>Sequential transitions from exploration do not follow this assumption</li>
+<li>So, we can use a replay buffer that stores past transitions</li>
+<li>From the replay buffer, minibatches are sampled uniformly for training</li>
+</ul>
+</li>
+<li>The <strong>policy gradient</strong> is taken with <strong>respect to the Actor parameters</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mi>μ</mi></msup></mrow><annotation encoding="application/x-tex">\theta^{\mu}</annotation></semantics></math></span> as this tells us in which direction we should nudge our parameters to maximize <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi></mrow><annotation encoding="application/x-tex">J</annotation></semantics></math></span></li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi></mrow><annotation encoding="application/x-tex">J</annotation></semantics></math></span> is just our expected return
+<ul>
+<li>Therefore, the value of our policy at a given state is the Critic's (action value function's) evaluation of the action the Actor chooses, where the state is sampled from the state visitation distribution of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>
+<span class="mdisp"><span class="katex wide"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mi>J</mi></mstyle></mrow><annotation encoding="application/x-tex">\displaystyle J</annotation></semantics></math></span><span class="katex wide"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow><mo>=</mo><msub><mi mathvariant="double-struck">E</mi><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>∼</mo><msup><mi>ρ</mi><mi>β</mi></msup></mrow></msub><mo stretchy="false">[</mo><mi>Q</mi><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mi mathvariant="normal">∣</mi><msup><mi>θ</mi><mi>Q</mi></msup><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mstyle></mrow><annotation encoding="application/x-tex">\displaystyle {}= \mathbb{E}_{s_{t}\sim\rho^{\beta}}[Q(s,a|\theta^{Q})]</annotation></semantics></math></span></span></li>
+</ul>
+</li>
+<li>From here, we can take the gradient with respect to our Actor parameters <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mi>μ</mi></msup></mrow><annotation encoding="application/x-tex">\theta^{\mu}</annotation></semantics></math></span> and perform the chain rule to get the derivation present in the paper
+<ul>
+<li>Chain rule is needed here as <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span> is coming from <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>s</mi><mi mathvariant="normal">∣</mi><msup><mi>θ</mi><mi>μ</mi></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mu(s|\theta^{\mu})</annotation></semantics></math></span>, or the deterministic Actor policy</li>
+</ul>
+</li>
+<li>As for addressing the instability inherent from Q-Learning's use of bootstrapping (having the same network that is being updated provide the target), we can use <strong>target critic and actor networks</strong> that are initialized with the same parameters
+<ul>
+<li>The paper proposes a hyperparameter <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span> that greatly controls the updates to the target networks</li>
+<li>This stabilization of training by using slowly updating target networks is called using <strong>soft updates</strong></li>
+<li>The target networks help keep a stable target for the Critic to update with</li>
+</ul>
+</li>
+<li>Another difficulty that the paper addresses is the idea of <strong>scale inconsistency</strong>
+<ul>
+<li>As the paper details DDPG in many different environments where the state spaces are not necessarily consistent in value ranges or units (position vs. velocity), features with large magnitudes/variances can dominate the gradients</li>
+<li>This causes issues as we would have to manually tweak the hyperparameters for every single task differently, which does not generalize well</li>
+<li>So, the paper proposes the use of <strong>batch normalization</strong> in order to ensure the distribution of inputs to every layer of the networks are consistent</li>
+<li>The essential thing to know is that with batch normalization, our inputs for any environment have a mean of 0 and a variance of 1</li>
+<li>This gives us the benefit of generalization for any problem, ranging from a pendulum to a quadruped robot without manual rescaling or tweaking</li>
+</ul>
+</li>
+</ul>
+</main>
+</div>
+</body>
+</html>
